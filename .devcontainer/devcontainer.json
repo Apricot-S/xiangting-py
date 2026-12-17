@@ -4,13 +4,8 @@
 	"name": "xiangting-py",
 	"runArgs": ["--name=xiangting-py-dev"],
 	// Or use a Dockerfile or Docker Compose file. More info: https://containers.dev/guide/dockerfile
-	"image": "mcr.microsoft.com/devcontainers/rust:2-1-trixie",
-	"features": {
-		"ghcr.io/devcontainers/features/python:1": {
-			"version": "3.10",
-			"installTools": false
-		},
-		"ghcr.io/va-h/devcontainers-features/uv:1": {}
+	"build": {
+		"dockerfile": "Dockerfile"
 	},
 	"containerEnv": {
 		"UV_LINK_MODE": "copy"
@@ -37,7 +32,7 @@
 	// "forwardPorts": [],
 
 	// Use 'postCreateCommand' to run commands after the container is created.
-	"postCreateCommand": "uv sync",
+	"postCreateCommand": "sudo chown vscode:vscode .venv && uv sync --managed-python --python 3.10",
 
 	// Configure tool-specific properties.
 	"customizations": {
