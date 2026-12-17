@@ -50,7 +50,7 @@ jobs:
       - name: Set up Rust
         run: rustup show active-toolchain
       - name: Install hook dependencies
-        run: uv sync --only-group hooks
+        run: uv sync --locked --only-group hooks
       - name: Run prek
         run: uv run --no-sync prek run --all-files
 
@@ -72,7 +72,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Build and install project
         run: >-
-          uv sync
+          uv sync --locked
           --no-default-groups
           --group test
       - name: Run tests
