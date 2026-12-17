@@ -21,6 +21,13 @@ repos:
         types: [rust]
         pass_filenames: false
 
+      - id: uv-lock
+        name: uv lock --check
+        entry: uv lock --check
+        language: system
+        files: '^(pyproject\.toml|uv\.lock)$'
+        pass_filenames: false
+
       - id: ruff-format
         name: Ruff format
         entry: uv run --no-sync ruff format --check .

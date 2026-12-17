@@ -49,7 +49,7 @@ jobs:
 
       - name: Build wheel
         run: >-
-          uv build && uv sync
+          uv build && uv sync --locked
           --reinstall
           --no-default-groups
           --group docs

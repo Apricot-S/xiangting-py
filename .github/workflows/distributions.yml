@@ -89,7 +89,7 @@ jobs:
           enable-cache: false
       - name: Test wheel
         run: |
-          uv sync --python python --only-group test
+          uv sync --locked --python python --only-group test
           uv pip install --python .venv --reinstall dist/*.whl
           uv run --no-sync pytest
       - name: Upload wheels
@@ -209,7 +209,7 @@ jobs:
       - name: Test wheel
         shell: pwsh
         run: |
-          uv sync --python python --only-group test
+          uv sync --locked --python python --only-group test
           $wheel = Get-ChildItem dist\*.whl | Select-Object -First 1 -ExpandProperty FullName
           uv pip install --python .venv --reinstall $wheel
           uv run --no-sync pytest
@@ -248,7 +248,7 @@ jobs:
           enable-cache: false
       - name: Test wheel
         run: |
-          uv sync --python python --only-group test
+          uv sync --locked --python python --only-group test
           uv pip install --python .venv --reinstall dist/*.whl
           uv run --no-sync pytest
       - name: Upload wheels
@@ -279,7 +279,7 @@ jobs:
           enable-cache: false
       - name: Test sdist
         run: |
-          uv sync --python python --only-group test
+          uv sync --locked --python python --only-group test
           uv pip install --python .venv --reinstall dist/*.tar.gz
           uv run --no-sync pytest
       - name: Upload sdist
