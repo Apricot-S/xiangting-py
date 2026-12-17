@@ -45,19 +45,19 @@ hooks = [
     { include-group = "typing" },
 ]
 lint = [
-    "ruff>=0.17.1,<0.18",
+    "ruff>=0.17.8,<0.18",
 ]
 test = [
-    "pytest>=9.1.1,<10",
-    "pytest-benchmark>=5.3.0,<6",
-    "mahjong>=2.1.0",
+    "pytest>=9.2.0,<10",
+    "pytest-benchmark>=5.3.1,<6",
+    "mahjong>=2.3.0,<3",
 ]
 docs = [
     "sphinx>=8.1.3,<10",
-    "sphinx-rtd-theme>=3.1.0,<4",
+    "sphinx-rtd-theme>=3.1.1,<4",
 ]
 typing = [
-    "ty>=0.0.89",
+    "ty>=1.5.0,<2",
     { include-group = "test" },  # ty checks package tests too.
 ]
 build = [
