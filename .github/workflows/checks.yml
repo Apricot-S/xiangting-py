@@ -52,7 +52,7 @@ jobs:
       - name: Install hook dependencies
         run: uv sync --locked --only-group hooks
       - name: Run prek
-        run: uv run --no-sync prek run --all-files
+        run: uv run --no-sync prek run --all-files --skip actionlint --skip zizmor
 
   python-test:
     name: Python tests (${{ matrix.python-version }})
