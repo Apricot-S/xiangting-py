@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - develop
   pull_request:
   workflow_dispatch:
 
@@ -11,7 +12,7 @@ permissions:
   contents: read
 
 env:
-  PYTHON_VERSION: '3.14'
+  PYTHON_VERSION: '3.10'
 
 concurrency:
   group: checks-${{ github.workflow }}-${{ github.ref }}
@@ -19,87 +20,59 @@ concurrency:
 
 jobs:
   rust-lint:
-    name: Rust lint and format
+    name: Clippy
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       - name: Set up Rust
         run: rustup show active-toolchain
-      - uses: Swatinem/rust-cache@v2
-      - name: Check formatting
-        run: cargo fmt --all --check
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Run Clippy
         run: cargo clippy --all-targets --all-features --locked -- -D warnings
 
-  python-lint:
-    name: Python lint and format
+  prek:
+    name: prek
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.0.1
-      - name: Install lint dependencies
-        run: >-
-          uv sync
-          --no-default-groups
-          --group lint
-          --no-install-project
-      - name: Check formatting
-        run: uv run --no-sync ruff format --check .
-      - name: Run Ruff
-        run: uv run --no-sync ruff check .
-
-  python-type:
-    name: Python type check
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v7
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-      - name: Install uv
-        uses: astral-sh/setup-uv@v10.0.1
-      - name: Install type-checking dependencies
-        run: >-
-          uv sync
-          --no-default-groups
-          --group typing
-          --group test
-          --no-install-project
-      - name: Run ty
-        run: uv run --no-sync ty check
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Set up Rust
+        run: rustup show active-toolchain
+      - name: Install hook dependencies
+        run: uv sync --locked --only-group hooks
+      - name: Run prek
+        run: uv run --no-sync prek run --all-files --skip actionlint --skip zizmor
 
   python-test:
     name: Python tests (${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ['3.10', '3.14', '3.14t']
+        python-version: ['3.10', '3.15', '3.15t']
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.0.1
-      - uses: Swatinem/rust-cache@v2
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Build and install project
         run: >-
-          uv sync
+          uv sync --locked
           --no-default-groups
           --group test
       - name: Run tests

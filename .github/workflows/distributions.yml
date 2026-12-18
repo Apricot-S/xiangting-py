@@ -12,15 +12,21 @@ on:
     branches:
       - main
     tags:
-      - '*'
+      - 'v*'
+  pull_request:
+    paths:
+      - '.github/workflows/distributions.yml'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 env:
-  PYTHON_VERSION: '3.14'
+  PYTHON_VERSION: '3.15'
 
+# Keep distribution builds and publishing independent of shared Actions caches.
 jobs:
   linux:
     runs-on: ${{ matrix.platform.runner }}
@@ -44,37 +50,53 @@ jobs:
             setup: "3.14"
           - interpreter: "3.14t"
             setup: "3.14t"
+          - interpreter: "3.15"
+            setup: "3.15"
+          - interpreter: "3.15t"
+            setup: "3.15t"
           - interpreter: pypy3.11
-            setup: pypy3.11
-          - interpreter: graalpy3.12
-            setup: graalpy-25.2
+            setup: pypy3.11-v7.3.x
+          - &pypy80-python311
+            interpreter: pypy3.11
+            setup: pypy3.11-v8.0.x
+            linux-interpreter: /opt/host-python/bin/python
+            manylinux: '2_28'
+          - &pypy80-python312
+            interpreter: pypy3.12
+            setup: pypy3.12-v8.0.x
+            linux-interpreter: /opt/host-python/bin/python
+            manylinux: '2_28'
+          - interpreter: graalpy3.13
+            setup: graalpy-25.4
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python.setup }}
-      - uses: Swatinem/rust-cache@v2
       - name: Build wheels
-        uses: PyO3/maturin-action@v1
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           target: ${{ matrix.platform.target }}
-          args: --release --out dist --interpreter ${{ matrix.python.interpreter }}
-          sccache: 'true'
-          manylinux: auto
+          args: --release --out dist --interpreter ${{ matrix.python.linux-interpreter || matrix.python.interpreter }}
+          manylinux: ${{ matrix.python.manylinux || 'auto' }}
+          # Read the ABI from the same PyPy used for tests.
+          docker-options: ${{ matrix.python.linux-interpreter && format('--volume "{0}:/opt/host-python:ro"', env.pythonLocation) || '' }}
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.0.1
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
       - name: Test wheel
         run: |
-          uv sync --python python --no-default-groups --group test --no-install-project
+          uv sync --locked --python python --only-group test
           uv pip install --python .venv --reinstall dist/*.whl
           uv run --no-sync pytest
       - name: Upload wheels
         if: ${{ startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch' }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: wheels-linux-${{ matrix.platform.target }}-py${{ matrix.python.interpreter }}
+          name: wheels-linux-${{ matrix.platform.target }}-py${{ matrix.python.setup }}
           path: dist
           if-no-files-found: error
 
@@ -88,20 +110,22 @@ jobs:
           - runner: ubuntu-24.04-arm
             target: aarch64
         python: *python-versions
+        exclude:
+          # PyPy 8.0 host binaries require glibc and cannot run on musl.
+          - python: *pypy80-python311
+          - python: *pypy80-python312
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
-      - uses: Swatinem/rust-cache@v2
       - name: Build wheels
-        uses: PyO3/maturin-action@v1
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           target: ${{ matrix.platform.target }}
           args: --release --out dist --interpreter ${{ matrix.python.interpreter }}
-          sccache: 'true'
           manylinux: musllinux_1_2
       - name: Test wheel
         if: >-
@@ -114,6 +138,9 @@ jobs:
           case "$TEST_PYTHON_VERSION" in
             3.14t)
               python_abi=cp314-cp314t
+              ;;
+            3.15t)
+              python_abi=cp315-cp315t
               ;;
             *)
               python_tag="${TEST_PYTHON_VERSION//./}"
@@ -140,7 +167,7 @@ jobs:
             '
       - name: Upload wheels
         if: ${{ startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch' }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wheels-musllinux-${{ matrix.platform.target }}-py${{ matrix.python.interpreter }}
           path: dist
@@ -153,50 +180,44 @@ jobs:
         platform:
           - runner: windows-latest
             target: x64
-        python:
-          - interpreter: "3.10"
-            setup: "3.10"
-          - interpreter: "3.11"
-            setup: "3.11"
-          - interpreter: "3.12"
-            setup: "3.12"
-          - interpreter: "3.13"
-            setup: "3.13"
-          - interpreter: "3.14"
-            setup: "3.14"
-          - interpreter: "3.14t"
-            setup: "3.14t"
-          - interpreter: pypy3.11
-            setup: pypy3.11
+        python: *python-versions
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        id: setup-python
         with:
           python-version: ${{ matrix.python.setup }}
           architecture: ${{ matrix.platform.target }}
-      - uses: Swatinem/rust-cache@v2
+      - name: Locate build interpreter
+        id: build-python
+        shell: pwsh
+        # setup-python can report Scripts/python.exe for GraalPy, which uses bin/.
+        run: |
+          python -c 'import sys; print("path=" + sys.executable)' >> $env:GITHUB_OUTPUT
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Build wheels
-        uses: PyO3/maturin-action@v1
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           target: ${{ matrix.platform.target }}
-          args: --release --out dist --interpreter ${{ matrix.python.interpreter }}
-          sccache: 'true'
+          args: --release --out dist --interpreter "${{ steps.build-python.outputs.path }}"
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.0.1
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
       - name: Test wheel
         shell: pwsh
         run: |
-          uv sync --python python --no-default-groups --group test --no-install-project
+          uv sync --locked --python python --only-group test
           $wheel = Get-ChildItem dist\*.whl | Select-Object -First 1 -ExpandProperty FullName
           uv pip install --python .venv --reinstall $wheel
           uv run --no-sync pytest
       - name: Upload wheels
         if: ${{ startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch' }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: wheels-windows-${{ matrix.platform.target }}-py${{ matrix.python.interpreter }}
+          name: wheels-windows-${{ matrix.platform.target }}-py${{ matrix.python.setup }}
           path: dist
           if-no-files-found: error
 
@@ -209,66 +230,68 @@ jobs:
             target: aarch64
         python: *python-versions
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        id: setup-python
         with:
           python-version: ${{ matrix.python.setup }}
-      - uses: Swatinem/rust-cache@v2
       - name: Build wheels
-        uses: PyO3/maturin-action@v1
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           target: ${{ matrix.platform.target }}
-          args: --release --out dist --interpreter ${{ matrix.python.interpreter }}
-          sccache: 'true'
+          args: --release --out dist --interpreter "${{ steps.setup-python.outputs.python-path }}"
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.0.1
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
       - name: Test wheel
         run: |
-          uv sync --python python --no-default-groups --group test --no-install-project
+          uv sync --locked --python python --only-group test
           uv pip install --python .venv --reinstall dist/*.whl
           uv run --no-sync pytest
       - name: Upload wheels
         if: ${{ startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch' }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: wheels-macos-${{ matrix.platform.target }}-py${{ matrix.python.interpreter }}
+          name: wheels-macos-${{ matrix.platform.target }}-py${{ matrix.python.setup }}
           path: dist
           if-no-files-found: error
 
   sdist:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
-      - uses: Swatinem/rust-cache@v2
       - name: Build sdist
-        uses: PyO3/maturin-action@v1
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           command: sdist
           args: --out dist
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.0.1
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
       - name: Test sdist
         run: |
-          uv sync --python python --no-default-groups --group test --no-install-project
+          uv sync --locked --python python --only-group test
           uv pip install --python .venv --reinstall dist/*.tar.gz
           uv run --no-sync pytest
       - name: Upload sdist
         if: ${{ startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch' }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wheels-sdist
           path: dist
           if-no-files-found: error
 
-  release:
-    name: Release
+  attest:
+    name: Generate artifact attestation
     runs-on: ubuntu-latest
     if: ${{ startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch' }}
     needs: [linux, musllinux, windows, macos, sdist]
@@ -280,16 +303,27 @@ jobs:
       # Used to generate artifact attestation
       attestations: write
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       - name: Generate artifact attestation
-        uses: actions/attest@v4
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: 'wheels-*/*'
+
+  publish:
+    name: Publish to PyPI
+    runs-on: ubuntu-latest
+    if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+    needs: attest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: wheels-*
       - name: Install uv
-        if: ${{ startsWith(github.ref, 'refs/tags/') }}
-        uses: astral-sh/setup-uv@v10.0.1
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
       - name: Publish to PyPI
-        if: ${{ startsWith(github.ref, 'refs/tags/') }}
-        run: uv publish 'wheels-*/*'
-        env:
-          UV_PUBLISH_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
+        run: uv publish --trusted-publishing always 'wheels-*/*'

@@ -19,11 +19,11 @@ hand = [
 replacement_number1, necessary_tiles = calculate_necessary_tiles(
     hand,
     PlayerCount.FOUR,
-)
+).overall
 replacement_number2, unnecessary_tiles = calculate_unnecessary_tiles(
     hand,
     PlayerCount.FOUR,
-)
+).overall
 
 assert replacement_number1 == 5
 assert replacement_number1 == replacement_number2
