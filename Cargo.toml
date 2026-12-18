@@ -18,8 +18,13 @@ exclude = [
     "/examples/**/*",
     "/scripts/**/*",
     "/tests/**/*",
+    "/.gitattributes",
     "/.gitignore",
+    "/.markdownlint.yaml",
+    "/.pre-commit-config.yaml",
     "/Makefile",
+    "/rust-toolchain.toml",
+    "/uv.lock",
 ]
 
 [lib]
