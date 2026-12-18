@@ -27,4 +27,4 @@ crate-type = ["cdylib"]
 
 [dependencies]
 pyo3 = "0.30.1"
-xiangting = "6.0.2"
+xiangting = "7.0.0"

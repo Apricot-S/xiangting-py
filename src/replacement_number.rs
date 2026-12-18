@@ -53,5 +53,6 @@ pub(crate) fn calculate_replacement_number(
     player_count: PlayerCount,
 ) -> PyResult<u8> {
     ::xiangting::calculate_replacement_number(&bingpai, player_count.into())
+        .map(|result| result.overall)
         .map_err(|err| PyValueError::new_err(err.to_string()))
 }

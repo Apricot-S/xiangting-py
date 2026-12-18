@@ -67,5 +67,6 @@ pub(crate) fn calculate_necessary_tiles(
     player_count: PlayerCount,
 ) -> PyResult<(u8, TileFlags)> {
     ::xiangting::calculate_necessary_tiles(&bingpai, player_count.into())
+        .map(|result| result.overall)
         .map_err(|err| PyValueError::new_err(err.to_string()))
 }
