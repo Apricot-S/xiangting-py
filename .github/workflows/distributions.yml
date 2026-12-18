@@ -326,4 +326,4 @@ jobs:
         with:
           enable-cache: false
       - name: Publish to PyPI
-        run: uv publish --trusted-publishing always 'wheels-*/*'
+        run: uv publish --trusted-publishing always --attestations always 'wheels-*/*'
