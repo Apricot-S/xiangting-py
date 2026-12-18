@@ -47,6 +47,27 @@ Example:
     0
 """
 
+from typing import Generic, TypeVar
+
+_T = TypeVar("_T")
+
+class ByHandType(Generic[_T]):
+    def __init__(
+        self,
+        overall: _T,
+        standard: _T,
+        qiduizi: _T | None,
+        shisanyao: _T | None,
+    ) -> None: ...
+    @property
+    def overall(self) -> _T: ...
+    @property
+    def standard(self) -> _T: ...
+    @property
+    def qiduizi(self) -> _T | None: ...
+    @property
+    def shisanyao(self) -> _T | None: ...
+
 def to_array(tile_flags: int) -> list[bool]:
     """Converts the bit flag set into a boolean array.
 
