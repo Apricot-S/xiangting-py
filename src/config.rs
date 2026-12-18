@@ -12,7 +12,13 @@ use pyo3::prelude::*;
 ///
 ///         - Tiles from 2m (二萬) to 8m (八萬) are not used.
 ///
-#[pyclass(from_py_object, eq, eq_int, rename_all = "UPPERCASE")]
+#[pyclass(
+    module = "xiangting",
+    from_py_object,
+    eq,
+    eq_int,
+    rename_all = "UPPERCASE"
+)]
 #[derive(Clone, PartialEq)]
 pub(crate) enum PlayerCount {
     Four,
