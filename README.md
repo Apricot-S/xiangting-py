@@ -72,6 +72,9 @@ replacement_number = calculate_replacement_number(
 assert replacement_number == 0
 ```
 
+All three functions return a `ByHandType[T]` on success. Use `.overall` for the minimum replacement number and, where applicable, the union of tiles across hand types tied for that minimum.
+Use `.standard`, `.qiduizi`, and `.shisanyao` for individual values. The latter two are `None` for hands with fewer than 13 concealed tiles.
+
 ### Necessary and Unnecessary Tiles
 
 It is also possible to calculate necessary or unnecessary tiles together with the replacement number.
