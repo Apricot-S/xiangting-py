@@ -116,7 +116,7 @@ class PlayerCount:
 def calculate_replacement_number(
     bingpai: list[int],
     player_count: PlayerCount,
-) -> int:
+) -> ByHandType[int]:
     """Calculates the replacement number (= xiàngtīng number + 1) for a given hand.
 
     Args:
@@ -159,7 +159,7 @@ def calculate_replacement_number(
 def calculate_necessary_tiles(
     bingpai: list[int],
     player_count: PlayerCount,
-) -> tuple[int, int]:
+) -> ByHandType[tuple[int, int]]:
     """Calculates the replacement number (= xiàngtīng number + 1) and necessary tiles for a given hand.
 
     Args:
@@ -216,7 +216,7 @@ def calculate_necessary_tiles(
 def calculate_unnecessary_tiles(
     bingpai: list[int],
     player_count: PlayerCount,
-) -> tuple[int, int]:
+) -> ByHandType[tuple[int, int]]:
     """Calculates the replacement number (= xiàngtīng number + 1) and unnecessary tiles for a given hand.
 
     Args:

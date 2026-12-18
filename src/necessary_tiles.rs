@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: MIT
 // This file is part of https://github.com/Apricot-S/xiangting-py
 
-use ::xiangting::{TileCounts, TileFlags};
+use ::xiangting::TileCounts;
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
+use crate::by_hand_type::ByHandType;
 use crate::config::PlayerCount;
 
 /// Calculates the replacement number (= xiàngtīng number + 1) and necessary tiles for a given hand.
@@ -63,10 +64,11 @@ use crate::config::PlayerCount;
 #[pyfunction]
 #[pyo3(signature = (bingpai, player_count))]
 pub(crate) fn calculate_necessary_tiles(
+    py: Python<'_>,
     bingpai: TileCounts,
     player_count: PlayerCount,
-) -> PyResult<(u8, TileFlags)> {
-    ::xiangting::calculate_necessary_tiles(&bingpai, player_count.into())
-        .map(|result| result.overall)
-        .map_err(|err| PyValueError::new_err(err.to_string()))
+) -> PyResult<ByHandType> {
+    let result = ::xiangting::calculate_necessary_tiles(&bingpai, player_count.into())
+        .map_err(|err| PyValueError::new_err(err.to_string()))?;
+    ByHandType::from_rust(py, result)
 }

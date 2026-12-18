@@ -12,5 +12,7 @@ hand = [
     2, 3, 0, 0, 0, 0, 0, # z
 ]  # fmt: skip
 
-replacement_number = calculate_replacement_number(hand, PlayerCount.FOUR)
+replacement_number = calculate_replacement_number(
+    hand, PlayerCount.FOUR
+).overall
 assert replacement_number == 0
