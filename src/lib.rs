@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // This file is part of https://github.com/Apricot-S/xiangting-py
 
+mod by_hand_type;
 mod config;
 mod necessary_tiles;
 mod replacement_number;
@@ -10,6 +11,7 @@ mod unnecessary_tiles;
 
 use pyo3::prelude::*;
 
+use crate::by_hand_type::ByHandType;
 use crate::config::PlayerCount;
 use crate::necessary_tiles::calculate_necessary_tiles;
 use crate::replacement_number::calculate_replacement_number;
@@ -57,12 +59,13 @@ use crate::unnecessary_tiles::calculate_unnecessary_tiles;
 ///     ...     0, 0, 0, 0, 0, 0, 1, 1, 1, # s
 ///     ...     2, 3, 0, 0, 0, 0, 0, # z
 ///     ... ]
-///     >>> calculate_replacement_number(hand, PlayerCount.FOUR)
+///     >>> calculate_replacement_number(hand, PlayerCount.FOUR).overall
 ///     0
 ///
 #[pymodule(gil_used = false)]
 fn xiangting(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PlayerCount>()?;
+    m.add_class::<ByHandType>()?;
     m.add_function(wrap_pyfunction!(to_array, m)?)?;
     m.add_function(wrap_pyfunction!(calculate_replacement_number, m)?)?;
     m.add_function(wrap_pyfunction!(calculate_necessary_tiles, m)?)?;

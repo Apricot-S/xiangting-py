@@ -66,9 +66,14 @@ hand = [
     2, 3, 0, 0, 0, 0, 0, # z
 ]
 
-replacement_number = calculate_replacement_number(hand, PlayerCount.FOUR)
+replacement_number = calculate_replacement_number(
+    hand, PlayerCount.FOUR
+).overall
 assert replacement_number == 0
 ```
+
+All three functions return a `ByHandType[T]` on success. Use `.overall` for the minimum replacement number and, where applicable, the union of tiles across hand types tied for that minimum.
+Use `.standard`, `.qiduizi`, and `.shisanyao` for individual values. The latter two are `None` for hands with fewer than 13 concealed tiles.
 
 ### Necessary and Unnecessary Tiles
 
@@ -104,11 +109,11 @@ hand = [
 replacement_number1, necessary_tiles = calculate_necessary_tiles(
     hand,
     PlayerCount.FOUR,
-)
+).overall
 replacement_number2, unnecessary_tiles = calculate_unnecessary_tiles(
     hand,
     PlayerCount.FOUR,
-)
+).overall
 
 assert replacement_number1 == 5
 assert replacement_number1 == replacement_number2
@@ -137,14 +142,14 @@ hand = [
     4, 3, 2, 0, 0, 0, 0, # z
 ]
 
-rn_4p, nt_4p = calculate_necessary_tiles(hand, PlayerCount.FOUR)
-_, ut_4p = calculate_unnecessary_tiles(hand, PlayerCount.FOUR)
+rn_4p, nt_4p = calculate_necessary_tiles(hand, PlayerCount.FOUR).overall
+_, ut_4p = calculate_unnecessary_tiles(hand, PlayerCount.FOUR).overall
 assert rn_4p == 2
 assert nt_4p == 0b0000000_000000000_000000000_000000110  # 23m
 assert ut_4p == 0b0000001_000000000_000000000_000000000  # 1z
 
-rn_3p, nt_3p = calculate_necessary_tiles(hand, PlayerCount.THREE)
-_, ut_3p = calculate_unnecessary_tiles(hand, PlayerCount.THREE)
+rn_3p, nt_3p = calculate_necessary_tiles(hand, PlayerCount.THREE).overall
+_, ut_3p = calculate_unnecessary_tiles(hand, PlayerCount.THREE).overall
 assert rn_3p == 3
 # 9m123456789p123456789s34567z
 assert nt_3p == 0b1111100_111111111_111111111_100000000

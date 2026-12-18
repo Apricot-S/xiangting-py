@@ -146,9 +146,9 @@ checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
 
 [[package]]
 name = "xiangting"
-version = "6.0.2"
+version = "7.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2f876f341b7ed1840bc6980f4ed8e3fbb9c2eb02305e91048bdd402d0f61a6f7"
+checksum = "054c3c4b9b2fbdfc6a793a508d3944df0e57032c91aa19b140996df686dfa494"
 dependencies = [
  "thiserror",
 ]
