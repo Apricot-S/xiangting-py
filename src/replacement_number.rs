@@ -17,7 +17,8 @@ use crate::config::PlayerCount;
 ///     player_count (PlayerCount): The number of players.
 ///
 /// Returns:
-///     int: The replacement number (= xiàngtīng number + 1).
+///     ByHandType[int]: The overall replacement number and the
+///     replacement number for each hand type.
 ///
 /// Raises:
 ///     ValueError: If the hand is invalid.
@@ -30,7 +31,7 @@ use crate::config::PlayerCount;
 ///     ...     0, 0, 0, 0, 0, 0, 1, 1, 1, # s
 ///     ...     2, 3, 0, 0, 0, 0, 0, # z
 ///     ... ]
-///     >>> calculate_replacement_number(hand, PlayerCount.FOUR)
+///     >>> calculate_replacement_number(hand, PlayerCount.FOUR).overall
 ///     0
 ///
 ///     In three-player mahjong, the tiles from 2m (二萬) to 8m (八萬) are not used.
@@ -42,9 +43,9 @@ use crate::config::PlayerCount;
 ///     ...     0, 0, 0, 0, 0, 0, 0, 0, 0, # s
 ///     ...     4, 3, 2, 0, 0, 0, 0, # z
 ///     ... ]
-///     >>> calculate_replacement_number(hand, PlayerCount.FOUR)
+///     >>> calculate_replacement_number(hand, PlayerCount.FOUR).overall
 ///     2
-///     >>> calculate_replacement_number(hand, PlayerCount.THREE)
+///     >>> calculate_replacement_number(hand, PlayerCount.THREE).overall
 ///     3
 ///
 #[pyfunction]

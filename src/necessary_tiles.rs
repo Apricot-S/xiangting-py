@@ -17,9 +17,9 @@ use crate::config::PlayerCount;
 ///     player_count (PlayerCount): The number of players.
 ///
 /// Returns:
-///     tuple[int, int]: A tuple (rn, nt), where rn is the replacement
-///     number (= xiàngtīng number + 1), and nt is a bit flag set
-///     representing necessary tiles.
+///     ByHandType[tuple[int, int]]: The overall value and the value
+///     for each hand type. Each value is a pair of the replacement
+///     number and a bit flag set representing necessary tiles.
 ///
 /// Raises:
 ///     ValueError: If the hand is invalid.
@@ -32,7 +32,7 @@ use crate::config::PlayerCount;
 ///     ...     1, 1, 0, 0, 0, 0, 0, 0, 0, # s
 ///     ...     0, 1, 0, 1, 0, 1, 0, # z
 ///     ... ]
-///     >>> rn, nt = calculate_necessary_tiles(hand, PlayerCount.FOUR)
+///     >>> rn, nt = calculate_necessary_tiles(hand, PlayerCount.FOUR).overall
 ///     >>> rn
 ///     5
 ///     >>> # 1239m123456789p1239s1234567z
@@ -48,13 +48,13 @@ use crate::config::PlayerCount;
 ///     ...     0, 0, 0, 0, 0, 0, 0, 0, 0, # s
 ///     ...     4, 3, 2, 0, 0, 0, 0, # z
 ///     ... ]
-///     >>> rn_4p, nt_4p = calculate_necessary_tiles(hand, PlayerCount.FOUR)
+///     >>> rn_4p, nt_4p = calculate_necessary_tiles(hand, PlayerCount.FOUR).overall
 ///     >>> rn_4p
 ///     2
 ///     >>> # 23m
 ///     >>> nt_4p == 0b0000000_000000000_000000000_000000110
 ///     True
-///     >>> rn_3p, nt_3p = calculate_necessary_tiles(hand, PlayerCount.THREE)
+///     >>> rn_3p, nt_3p = calculate_necessary_tiles(hand, PlayerCount.THREE).overall
 ///     >>> rn_3p
 ///     3
 ///     >>> # 9m123456789p123456789s34567z

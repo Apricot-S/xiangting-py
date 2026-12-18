@@ -17,9 +17,9 @@ use crate::config::PlayerCount;
 ///     player_count (PlayerCount): The number of players.
 ///
 /// Returns:
-///     tuple[int, int]: A tuple (rn, ut), where rn is the replacement
-///     number (= xiàngtīng number + 1), and ut is a bit flag set
-///     representing unnecessary tiles.
+///     ByHandType[tuple[int, int]]: The overall value and the value
+///     for each hand type. Each value is a pair of the replacement
+///     number and a bit flag set representing unnecessary tiles.
 ///
 /// Raises:
 ///     ValueError: If the hand is invalid.
@@ -32,7 +32,7 @@ use crate::config::PlayerCount;
 ///     ...     1, 1, 0, 0, 0, 0, 0, 0, 0, # s
 ///     ...     0, 1, 0, 1, 0, 1, 0, # z
 ///     ... ]
-///     >>> rn, ut = calculate_unnecessary_tiles(hand, PlayerCount.FOUR)
+///     >>> rn, ut = calculate_unnecessary_tiles(hand, PlayerCount.FOUR).overall
 ///     >>> rn
 ///     5
 ///     >>> # 1m14679p12s246z
@@ -48,13 +48,13 @@ use crate::config::PlayerCount;
 ///     ...     0, 0, 0, 0, 0, 0, 0, 0, 0, # s
 ///     ...     4, 3, 2, 0, 0, 0, 0, # z
 ///     ... ]
-///     >>> rn_4p, ut_4p = calculate_unnecessary_tiles(hand, PlayerCount.FOUR)
+///     >>> rn_4p, ut_4p = calculate_unnecessary_tiles(hand, PlayerCount.FOUR).overall
 ///     >>> rn_4p
 ///     2
 ///     >>> # 1z
 ///     >>> ut_4p == 0b0000001_000000000_000000000_000000000
 ///     True
-///     >>> rn_3p, ut_3p = calculate_unnecessary_tiles(hand, PlayerCount.THREE)
+///     >>> rn_3p, ut_3p = calculate_unnecessary_tiles(hand, PlayerCount.THREE).overall
 ///     >>> rn_3p
 ///     3
 ///     >>> # 1m1z

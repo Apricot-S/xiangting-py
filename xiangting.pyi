@@ -43,7 +43,7 @@ Example:
     ...     0, 0, 0, 0, 0, 0, 1, 1, 1, # s
     ...     2, 3, 0, 0, 0, 0, 0, # z
     ... ]
-    >>> calculate_replacement_number(hand, PlayerCount.FOUR)
+    >>> calculate_replacement_number(hand, PlayerCount.FOUR).overall
     0
 """
 
@@ -52,6 +52,21 @@ from typing import Generic, TypeVar
 _T = TypeVar("_T")
 
 class ByHandType(Generic[_T]):
+    """Overall and per-hand-type values for a single hand.
+
+    Each value is a replacement number or a pair of a replacement number
+    and tile flags.
+
+    Attributes:
+        overall (T): Minimum replacement number and, when present, the
+            union of tile flags for all hand types that attain that minimum.
+        standard (T): Value for a standard hand.
+        qiduizi (T | None): 七対子: Value for seven pairs, or ``None`` for
+            fewer than 13 concealed tiles.
+        shisanyao (T | None): 十三幺 (国士無双): Value for thirteen orphans,
+            or ``None`` for fewer than 13 concealed tiles.
+    """
+
     def __init__(
         self,
         overall: _T,
@@ -125,7 +140,8 @@ def calculate_replacement_number(
         player_count (PlayerCount): The number of players.
 
     Returns:
-        int: The replacement number (= xiàngtīng number + 1).
+        ByHandType[int]: The overall replacement number and the
+        replacement number for each hand type.
 
     Raises:
         ValueError: If the hand is invalid.
@@ -138,7 +154,7 @@ def calculate_replacement_number(
         ...     0, 0, 0, 0, 0, 0, 1, 1, 1, # s
         ...     2, 3, 0, 0, 0, 0, 0, # z
         ... ]
-        >>> calculate_replacement_number(hand, PlayerCount.FOUR)
+        >>> calculate_replacement_number(hand, PlayerCount.FOUR).overall
         0
 
         In three-player mahjong, the tiles from 2m (二萬) to 8m (八萬) are not used.
@@ -150,9 +166,9 @@ def calculate_replacement_number(
         ...     0, 0, 0, 0, 0, 0, 0, 0, 0, # s
         ...     4, 3, 2, 0, 0, 0, 0, # z
         ... ]
-        >>> calculate_replacement_number(hand, PlayerCount.FOUR)
+        >>> calculate_replacement_number(hand, PlayerCount.FOUR).overall
         2
-        >>> calculate_replacement_number(hand, PlayerCount.THREE)
+        >>> calculate_replacement_number(hand, PlayerCount.THREE).overall
         3
     """
 
@@ -168,9 +184,9 @@ def calculate_necessary_tiles(
         player_count (PlayerCount): The number of players.
 
     Returns:
-        tuple[int, int]: A tuple (rn, nt), where rn is the replacement
-        number (= xiàngtīng number + 1), and nt is a bit flag set
-        representing necessary tiles.
+        ByHandType[tuple[int, int]]: The overall value and the value
+        for each hand type. Each value is a pair of the replacement
+        number and a bit flag set representing necessary tiles.
 
     Raises:
         ValueError: If the hand is invalid.
@@ -183,7 +199,7 @@ def calculate_necessary_tiles(
         ...     1, 1, 0, 0, 0, 0, 0, 0, 0, # s
         ...     0, 1, 0, 1, 0, 1, 0, # z
         ... ]
-        >>> rn, nt = calculate_necessary_tiles(hand, PlayerCount.FOUR)
+        >>> rn, nt = calculate_necessary_tiles(hand, PlayerCount.FOUR).overall
         >>> rn
         5
         >>> # 1239m123456789p1239s1234567z
@@ -199,13 +215,13 @@ def calculate_necessary_tiles(
         ...     0, 0, 0, 0, 0, 0, 0, 0, 0, # s
         ...     4, 3, 2, 0, 0, 0, 0, # z
         ... ]
-        >>> rn_4p, nt_4p = calculate_necessary_tiles(hand, PlayerCount.FOUR)
+        >>> rn_4p, nt_4p = calculate_necessary_tiles(hand, PlayerCount.FOUR).overall
         >>> rn_4p
         2
         >>> # 23m
         >>> nt_4p == 0b0000000_000000000_000000000_000000110
         True
-        >>> rn_3p, nt_3p = calculate_necessary_tiles(hand, PlayerCount.THREE)
+        >>> rn_3p, nt_3p = calculate_necessary_tiles(hand, PlayerCount.THREE).overall
         >>> rn_3p
         3
         >>> # 9m123456789p123456789s34567z
@@ -225,9 +241,9 @@ def calculate_unnecessary_tiles(
         player_count (PlayerCount): The number of players.
 
     Returns:
-        tuple[int, int]: A tuple (rn, ut), where rn is the replacement
-        number (= xiàngtīng number + 1), and ut is a bit flag set
-        representing unnecessary tiles.
+        ByHandType[tuple[int, int]]: The overall value and the value
+        for each hand type. Each value is a pair of the replacement
+        number and a bit flag set representing unnecessary tiles.
 
     Raises:
         ValueError: If the hand is invalid.
@@ -240,7 +256,7 @@ def calculate_unnecessary_tiles(
         ...     1, 1, 0, 0, 0, 0, 0, 0, 0, # s
         ...     0, 1, 0, 1, 0, 1, 0, # z
         ... ]
-        >>> rn, ut = calculate_unnecessary_tiles(hand, PlayerCount.FOUR)
+        >>> rn, ut = calculate_unnecessary_tiles(hand, PlayerCount.FOUR).overall
         >>> rn
         5
         >>> # 1m14679p12s246z
@@ -256,13 +272,13 @@ def calculate_unnecessary_tiles(
         ...     0, 0, 0, 0, 0, 0, 0, 0, 0, # s
         ...     4, 3, 2, 0, 0, 0, 0, # z
         ... ]
-        >>> rn_4p, ut_4p = calculate_unnecessary_tiles(hand, PlayerCount.FOUR)
+        >>> rn_4p, ut_4p = calculate_unnecessary_tiles(hand, PlayerCount.FOUR).overall
         >>> rn_4p
         2
         >>> # 1z
         >>> ut_4p == 0b0000001_000000000_000000000_000000000
         True
-        >>> rn_3p, ut_3p = calculate_unnecessary_tiles(hand, PlayerCount.THREE)
+        >>> rn_3p, ut_3p = calculate_unnecessary_tiles(hand, PlayerCount.THREE).overall
         >>> rn_3p
         3
         >>> # 1m1z
