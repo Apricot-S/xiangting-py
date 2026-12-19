@@ -1,6 +1,6 @@
 [package]
 name = "xiangting-py"
-version = "7.0.0"
+version = "7.0.1"
 publish = false
 description = "Python bindings for xiangting"
 authors = ["Apricot S."]
@@ -33,4 +33,4 @@ crate-type = ["cdylib"]
 
 [dependencies]
 pyo3 = "0.30.1"
-xiangting = "7.0.0"
+xiangting = "7.0.1"
