@@ -146,16 +146,16 @@ checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
 
 [[package]]
 name = "xiangting"
-version = "7.0.1"
+version = "7.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b13a1c7f505cd30d61eb1c0f3b1dea8a3efdd8f4aa51f4a1867267ee5289fec2"
+checksum = "72da233f088bfad2d6d905f7928375e7e5b091035868580f2de21e8588dd84f5"
 dependencies = [
  "thiserror",
 ]
 
 [[package]]
 name = "xiangting-py"
-version = "7.0.1"
+version = "7.0.2"
 dependencies = [
  "pyo3",
  "xiangting",

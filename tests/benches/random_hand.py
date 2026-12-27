@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 # This file is part of https://github.com/Apricot-S/xiangting-py
 
+from collections.abc import Iterator
 from random import Random
 from typing import Final
 
@@ -24,36 +25,37 @@ def fill_hand(wall: list[int], hand_length: int) -> list[int]:
     return hand
 
 
-def generate_random_pure_hand(rng: Random) -> list[int]:
+def random_pure_hand_generator(rng: Random) -> Iterator[list[int]]:
     wall = [i // 4 for i in range(136)]
-    rng.shuffle(wall)
-    hand_length = choose_hand_length(rng)
-    return fill_hand(wall, hand_length)
+    while True:
+        rng.shuffle(wall)
+        yield fill_hand(wall, choose_hand_length(rng))
 
 
-def generate_random_half_flush_pure_hand(rng: Random) -> list[int]:
-    color_start = rng.choice([0, 9, 18])
-    suits = [(i // 4 + color_start) for i in range(36)]
+def random_half_flush_pure_hand_generator(rng: Random) -> Iterator[list[int]]:
     honors = [(i // 4 + 27) for i in range(28)]
-    wall = suits + honors
-    rng.shuffle(wall)
-    hand_length = choose_hand_length(rng)
-    return fill_hand(wall, hand_length)
+    walls = [
+        [i // 4 + start for i in range(36)] + honors for start in (0, 9, 18)
+    ]
+    while True:
+        wall = rng.choice(walls)
+        rng.shuffle(wall)
+        yield fill_hand(wall, choose_hand_length(rng))
 
 
-def generate_random_full_flush_pure_hand(rng: Random) -> list[int]:
-    color_start = rng.choice([0, 9, 18])
-    wall = [(i // 4 + color_start) for i in range(36)]
-    rng.shuffle(wall)
-    hand_length = choose_hand_length(rng)
-    return fill_hand(wall, hand_length)
+def random_full_flush_pure_hand_generator(rng: Random) -> Iterator[list[int]]:
+    walls = [[i // 4 + start for i in range(36)] for start in (0, 9, 18)]
+    while True:
+        wall = rng.choice(walls)
+        rng.shuffle(wall)
+        yield fill_hand(wall, choose_hand_length(rng))
 
 
 NON_SIMPLES: Final = [0, 8, 9, 17, 18, 26, 27, 28, 29, 30, 31, 32, 33]
 
 
-def generate_random_non_simple_pure_hand(rng: Random) -> list[int]:
+def random_non_simple_pure_hand_generator(rng: Random) -> Iterator[list[int]]:
     wall = [NON_SIMPLES[i % 13] for i in range(52)]
-    rng.shuffle(wall)
-    hand_length = choose_hand_length(rng)
-    return fill_hand(wall, hand_length)
+    while True:
+        rng.shuffle(wall)
+        yield fill_hand(wall, choose_hand_length(rng))
